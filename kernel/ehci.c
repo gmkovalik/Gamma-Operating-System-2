@@ -266,5 +266,7 @@ void ehci_init(pci_dev_t *p) {
     int ports = params & 15;
     if (params & 16) for (int i = 0; i < ports; i++) mmio_w32(e->op + OP_PORT + i * 4, mmio_r32(e->op + OP_PORT + i * 4) | PORT_POWER);
     sleep_ms(20);
-    if (usb_add_host(&ops, e, "usb2", ports)) klog("usb2: EHCI controller, %d ports", ports);
+    if (!usb_add_host(&ops, e, "usb2", ports)) return;
+    p->works = "Ready to use";
+    klog("usb2: EHCI controller, %d ports", ports);
 }

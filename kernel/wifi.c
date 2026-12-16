@@ -38,6 +38,10 @@ const char *wifi_status(void) {
 }
 bool wifi_usable(void) { return card && !(card->trouble && card->trouble()); }
 const char *wifi_now(void) { return phase == ONLINE ? current.ssid : NULL; }
+int wifi_signal(void) {
+    for (int i = 0; i < nnets; i++) if (!memcmp(nets[i].bssid, current.bssid, 6)) return nets[i].signal;
+    return current.signal;
+}
 int wifi_networks(const wifi_net_t **list) { *list = nets; return nnets; }
 
 static void say(const char *format, const char *what) {
@@ -312,7 +316,7 @@ const char *wifi_join(const char *ssid, const char *password) {
     if (!wifi_usable()) return wifi_status();
     const wifi_net_t *net = best(ssid);
     if (!net) return "no such network was found (search again)";
-    if (net->lock == WIFI_OTHER) return "this kind of security is not supported; Gamma needs WPA2 with AES, or an open network";
+    if (net->lock == WIFI_OTHER) return "this security is not supported; use WPA2 with AES, or an open network";
     saved_t *old = find_saved(ssid), s = {.open = net->lock == WIFI_OPEN};
     strlcpy(s.ssid, ssid, sizeof s.ssid);
     if (!s.open && password && password[0]) {

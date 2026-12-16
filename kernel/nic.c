@@ -200,9 +200,10 @@ void nic_init(void) {
         if (p->vendor == 0x8086 && p->sub == 0) e1000_init(p);
         else if (p->vendor == 0x10EC && p->device == 0x8139) rtl8139_init(p);
         else if (p->vendor == 0x14E4 && (p->device == 0x4401 || p->device == 0x4402 || p->device == 0x170C)) b44_init(p);
-        else if (p->vendor == 0x8086 && (p->device == 0x4220 || p->device == 0x4221 || p->device == 0x1043)) { ipw_start(p); continue; }
+        else if (p->vendor == 0x8086 && (p->device == 0x4220 || p->device == 0x4221 || p->device == 0x1043 || p->device == 0x4223 || p->device == 0x4224)) { ipw_start(p); continue; }
         if (nnics > before) {
             nic_t *n = &nics[nnics - 1];
+            p->works = "Ready to use";
             klog("%s: %s, address %02x:%02x:%02x:%02x:%02x:%02x", n->name, n->model, n->mac[0], n->mac[1], n->mac[2], n->mac[3], n->mac[4], n->mac[5]);
         } else {
             klog("net: no driver yet for %04x:%04x (%s)", p->vendor, p->device, pci_class_name(p));

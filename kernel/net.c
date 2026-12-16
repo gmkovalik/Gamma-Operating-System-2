@@ -597,6 +597,9 @@ static void net_rx_one(void) {
     rx_depth--;
 }
 
+static nic_t *chosen;
+void net_choose(nic_t *n) { chosen = n; }
+
 static void use_first(void) {
     nif = &nics[0];
     strlcpy(net.ifname, nif->name, sizeof net.ifname);
@@ -611,9 +614,10 @@ void net_poll(void) {
     if (!nif || rx_depth) return;
     net_rx_one();
     bool link = nif->link(nif);
-    for (int i = 0; !link && i < nnics; i++) {
-        if (&nics[i] == nif || !nics[i].link(&nics[i])) continue;
-        nif = &nics[i];
+    nic_t *better = chosen && chosen != nif && chosen->link(chosen) ? chosen : NULL;
+    for (int i = 0; !link && !better && i < nnics; i++) if (&nics[i] != nif && nics[i].link(&nics[i])) better = &nics[i];
+    if (better) {
+        nif = better;
         strlcpy(net.ifname, nif->name, sizeof net.ifname);
         memset(arpc, 0, sizeof arpc);
         net.link = false;

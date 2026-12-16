@@ -51,3 +51,7 @@ sh security.sh
 3. Run `python tools/mkrepo.py` and push the folder `gamma-apps`.
 
 `index.txt` has one line for every app: file, version, group, title, size, SHA-256, the parts it needs, and what it does. Gamma refuses a download that does not match its size and SHA-256. `index.sig` is the signature of that list; Gamma refuses a list that was not signed with the maker's key.
+
+## Drivers
+
+`drivers.txt` is written by hand. Gamma's Network and Devices windows look in it for files that a device needs. Each line has: the device numbers, title, file name in Documents, where to download it, size, SHA-512, the file inside the package, and a sentence about its licence. The files themselves stay with their makers; none are stored here. `drivers.sig` is the signature, made by `tools/mkrepo.py`.

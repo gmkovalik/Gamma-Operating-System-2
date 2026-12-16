@@ -15,7 +15,7 @@ Written on 14 December 2026. Updated on 15 December 2026, after the fixes.
 
 ## How it was tested
 
-- `python tests/run.py` passes: memory, encryption, disk (writes and reads that fail at any point, 4,000 damaged disks), web requests, G+, shell, JavaScript against Edge, pictures, browser, damaged pages, Wi-Fi and Ethernet drivers against a simulated card, and power tables.
+- `python tests/run.py` passes: memory, encryption, disk (writes and reads that fail at any point, 4,000 damaged disks), web requests, G+, shell, JavaScript against Edge, pictures, browser, damaged pages, Wi-Fi and Ethernet drivers against a simulated card, driver downloads (changed, cut short and unsigned ones), the Raspberry Pi's link to its USB chip, and power tables.
 - In QEMU, both editions: start from a disk and from USB, saving, network, HTTPS, sound, Rest, the power button, shutting down, and stopping faulty programs.
 - **Not tested:** any real computer. The Intel 2200BG Wi-Fi and Broadcom 440x drivers have only met simulated cards that were written from the same reference as the drivers.
 

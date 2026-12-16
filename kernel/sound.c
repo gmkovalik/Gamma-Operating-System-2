@@ -206,6 +206,7 @@ void sound_init(void) {
         if (p->cls != 4) continue;
         if (p->sub == 3 || (p->sub == 1 && pci_bar_mem(p, 0) && !pci_bar_io(p, 1))) card = hda_start(p);
         else if (p->sub == 1) card = ac97_start(p);
+        if (card) p->works = "Ready to use";
     }
     if (card) klog("sound: %s", card->name);
     else klog("sound: no sound card that Gamma can use");

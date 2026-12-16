@@ -46,6 +46,6 @@ void wifi_leave(void);
 bool wifi_forget(const char *ssid);
 bool wifi_known(const char *ssid);
 const char *wifi_now(void);
+int wifi_signal(void);
 
 void ipw_start(pci_dev_t *p);
-void app_wifi(void);

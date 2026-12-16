@@ -184,8 +184,33 @@ vectors:
     VECTOR user_stop
     VECTOR user_stop
 
+    .globl probe_read
+probe_read:
+    adrp x3, probe_back
+    adrp x2, probe_failed
+    add x2, x2, :lo12:probe_failed
+    str x2, [x3, :lo12:probe_back]
+    dsb sy
+    ldr w4, [x0]
+    dsb sy
+    isb
+    str xzr, [x3, :lo12:probe_back]
+    str w4, [x1]
+    mov w0, #1
+    ret
+probe_failed:
+    adrp x3, probe_back
+    str xzr, [x3, :lo12:probe_back]
+    mov w0, #0
+    ret
+
 kernel_fault:
-    mrs x0, esr_el1
+    adrp x3, probe_back
+    ldr x3, [x3, :lo12:probe_back]
+    cbz x3, 1f
+    msr elr_el1, x3
+    eret
+1:  mrs x0, esr_el1
     mrs x1, elr_el1
     mrs x2, far_el1
     adrp x3, fault_stack_top

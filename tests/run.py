@@ -87,6 +87,20 @@ def cards():
     return run(sys.executable, "tests/cards.py")
 
 
+def drivers():
+    import hashlib, io, tarfile
+    wanted = bytes(i * i & 255 for i in range(200000))
+    with tarfile.open("build/package.tgz", "w:gz") as out:
+        for name, data in (("pack/LICENSE", b"terms"), ("pack/wanted.fw", wanted), ("pack/other.fw", b"no")):
+            entry = tarfile.TarInfo(name)
+            entry.size = len(data)
+            out.addfile(entry, io.BytesIO(data))
+    total = 0
+    for byte in wanted: total = (total * 31 + byte) & 0xFFFFFFFF
+    digest = hashlib.sha512(open("build/package.tgz", "rb").read()).hexdigest()
+    return simple("drivers", "tests/host.c", "kernel/lib.c", "kernel/crypto.c", "kernel/inflate.c", arguments=("build/package.tgz", digest, len(wanted), total))
+
+
 def tree():
     subprocess.run([sys.executable, "tools/mktree.py"], check=True)
     return simple("tree", "tests/host.c", "kernel/lib.c", "arch/arm64/tree.c")
@@ -115,6 +129,8 @@ TESTS = {
     "cards": cards,
     "acpi": acpi,
     "pi tree": tree,
+    "pi bridge": lambda: simple("bridge", "tests/host.c", "kernel/lib.c"),
+    "drivers": drivers,
     "app logic": lambda: run(sys.executable, "tests/app_logic.py"),
     "app input": lambda: run(sys.executable, "tests/fuzz_apps.py", 3),
 }

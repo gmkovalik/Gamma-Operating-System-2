@@ -5,6 +5,11 @@ int ndisks;
 part_t parts[PART_MAX];
 int nparts;
 
+void disk_renew(disk_t *d) {
+    static u32 serial;
+    d->serial = ++serial;
+}
+
 disk_t *disk_add(void) {
     int i = 0;
     while (i < ndisks && disks[i].read) i++;
@@ -12,12 +17,17 @@ disk_t *disk_add(void) {
     if (i == ndisks) ndisks++;
     disk_t *d = &disks[i];
     memset(d, 0, sizeof *d);
+    disk_renew(d);
     return d;
 }
 
-void disk_remove(disk_t *d) {
+void disk_forget_parts(disk_t *d) {
     for (int i = 0; i < nparts; i++) if (parts[i].disk == d) memset(&parts[i], 0, sizeof parts[i]);
     while (nparts && !parts[nparts - 1].disk) nparts--;
+}
+
+void disk_remove(disk_t *d) {
+    disk_forget_parts(d);
     memset(d, 0, sizeof *d);
     while (ndisks && !disks[ndisks - 1].read) ndisks--;
 }
@@ -146,6 +156,7 @@ static void ide_init(void) {
     u16 io0 = 0x1F0, ctl0 = 0x3F6, io1 = 0x170, ctl1 = 0x376;
     if (c) {
         pci_enable(c);
+        c->works = "Ready to use";
         if (c->prog & 1) { io0 = pci_bar_io(c, 0); ctl0 = pci_bar_io(c, 1) + 2; }
         if (c->prog & 4) { io1 = pci_bar_io(c, 2); ctl1 = pci_bar_io(c, 3) + 2; }
     } else if (!OLD_PORTS || pci_find_class(1, 6, -1, 0) || pci_find_class(1, 8, -1, 0)) {
@@ -245,6 +256,7 @@ static void ahci_init(pci_dev_t *c) {
     u64 abar = pci_bar_mem(c, 5);
     if (!abar || (GAMMA_BITS == 32 && abar >> 32)) return;
     pci_enable(c);
+    c->works = "Ready to use";
     mmio_w32(abar + 0x04, mmio_r32(abar + 0x04) | 0x80000000u);
     u32 pi = mmio_r32(abar + 0x0C);
     for (int i = 0; i < 32; i++) {
@@ -411,6 +423,7 @@ static void nvme_init(pci_dev_t *c) {
     if (!nvme_submit(n, true, cmd)) { klog("nvme: could not make the submission queue"); return; }
     disk_t *d = disk_add();
     if (!d) return;
+    c->works = "Ready to use";
     strlcpy(d->model, model, sizeof d->model);
     d->sectors = nsze;
     snprintf(d->name, sizeof d->name, "nvme%d", ndisks - 1);

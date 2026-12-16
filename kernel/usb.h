@@ -104,6 +104,6 @@ bool usbdisk_start(usb_dev_t *d, const usb_interface_t *it);
 bool usbnet_start(usb_dev_t *d, const usb_interface_t *it);
 
 void xhci_init(pci_dev_t *p);
-void xhci_start(u64 base, u64 dma_base);
+bool xhci_start(u64 base, u64 dma_base);
 void ehci_init(pci_dev_t *p);
 void uhci_init(pci_dev_t *p);

@@ -163,12 +163,13 @@ static const u8 signer[] = {
 #include "appkey.h"
 };
 
-static bool signed_by_us(const char *text, int len, const bool *cancel, char *why, int size) {
-    char url[URL_MAX];
+static bool signed_by_us(const char *list, const char *text, int len, const bool *cancel, char *why, int size) {
+    char url[URL_MAX], file[32];
     base_url(url, sizeof url);
     if (strcmp(url, HOME_URL)) { klog("apps: %s is your own address, so its list is not checked for Gamma's signature", url); return true; }
     int n;
-    char *hex = download("index.sig", SIGN_HALF * 4 + 2, &n, why, size, cancel);
+    snprintf(file, sizeof file, "%s.sig", list);
+    char *hex = download(file, SIGN_HALF * 4 + 2, &n, why, size, cancel);
     if (!hex) return false;
     u8 sign[SIGN_HALF * 2], sum[32];
     bool good = n >= SIGN_HALF * 4;
@@ -184,11 +185,19 @@ static bool signed_by_us(const char *text, int len, const bool *cancel, char *wh
     return good;
 }
 
+char *store_signed(const char *list, int limit, int *len, char *why, int size, const bool *cancel) {
+    char file[32];
+    snprintf(file, sizeof file, "%s.txt", list);
+    char *text = download(file, limit, len, why, size, cancel);
+    if (!text || signed_by_us(list, text, *len, cancel, why, size)) return text;
+    kfree(text);
+    return NULL;
+}
+
 bool apps_fetch(apps_t *list, char *why, int size, const bool *cancel) {
     int len;
-    char *text = download("index.txt", INDEX_LIMIT, &len, why, size, cancel);
+    char *text = store_signed("index", INDEX_LIMIT, &len, why, size, cancel);
     if (!text) return false;
-    if (!signed_by_us(text, len, cancel, why, size)) { kfree(text); return false; }
     list->count = 0;
     int sign = strlen(INDEX_SIGN);
     bool good = len >= sign && !strncmp(text, INDEX_SIGN, sign);

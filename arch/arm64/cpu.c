@@ -24,6 +24,7 @@ bool timer_irq_ok;
 u64 io_window;
 static u8 kernel_math[FPU_STATE] __attribute__((aligned(16)));
 
+u64 probe_back;
 extern frame_t user_frame;
 u64 user_enter(uptr root);
 void math_save(u8 *to);
@@ -142,6 +143,7 @@ u32 random_word(void) {
 }
 
 void input_init(void) {}
+const char *mouse_kind(void) { return NULL; }
 void input_poll(void) {}
 
 void acpi_find(void) {}

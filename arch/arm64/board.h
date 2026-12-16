@@ -8,6 +8,7 @@ typedef struct {
     bool pi5;
     u64 serial, interrupts, interrupt_cpu, config, mailbox, clock, pci, pci_size;
     u64 io_base, memory_base, memory_size;
+    u64 rp1, rp1_listed, dma_base;
     const char *power;
 } board_t;
 extern board_t board;
@@ -23,6 +24,10 @@ const u8 *tree_value(int node, const char *name, int *len);
 bool tree_place(int node, int index, u64 *at, u64 *size);
 bool tree_on(int node);
 bool tree_window(int node, int index, u32 *kind, u64 *from, u64 *to, u64 *size);
+
+void bridge_start(void);
+bool device_place(int node, int index, u64 *at);
+bool probe_read(u64 at, u32 *value);
 
 void memory_map(u64 tables, u64 tables_size, u64 dma, u64 dma_size, const span_t *ram, int nram);
 void cpu_map_use(u64 root);

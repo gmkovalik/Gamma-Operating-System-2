@@ -237,5 +237,7 @@ void uhci_init(pci_dev_t *p) {
     outl(io + IO_LIST, low(u->frames));
     outw(io + IO_STATUS, 0x3F);
     outw(io + IO_CMD, CMD_RUN | CMD_READY);
-    if (usb_add_host(&ops, u, "usb1", PORTS)) klog("usb1: UHCI controller, %d ports", PORTS);
+    if (!usb_add_host(&ops, u, "usb1", PORTS)) return;
+    p->works = "Ready to use";
+    klog("usb1: UHCI controller, %d ports", PORTS);
 }

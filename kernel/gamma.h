@@ -418,7 +418,7 @@ static inline void dma_page_put(void *p) { page_put(p); }
 static inline void *dma_alloc(usize n, usize align) { return kmalloc_aligned(n, align); }
 #endif
 
-typedef struct { u8 bus, dev, fn, cls, sub, prog; u16 vendor, device; } pci_dev_t;
+typedef struct { u8 bus, dev, fn, cls, sub, prog; u16 vendor, device; const char *works, *needs_file; } pci_dev_t;
 #define PCI_MAX 64
 extern pci_dev_t pci_devs[PCI_MAX];
 extern int pci_count;
@@ -439,6 +439,7 @@ typedef struct disk {
     char model[41];
     u64 sectors;
     bool removable;
+    u32 serial;
     void *drv;
     bool (*read)(struct disk *d, u64 lba, u32 n, void *buf);
     bool (*write)(struct disk *d, u64 lba, u32 n, const void *buf);
@@ -458,6 +459,8 @@ extern int nparts;
 void disk_init(void);
 disk_t *disk_add(void);
 void disk_remove(disk_t *d);
+void disk_forget_parts(disk_t *d);
+void disk_renew(disk_t *d);
 void disk_scan_parts(disk_t *d);
 bool disk_read(disk_t *d, u64 lba, u32 n, void *buf);
 bool disk_write(disk_t *d, u64 lba, u32 n, const void *buf);
@@ -476,6 +479,7 @@ int storage_rewrite(void);
 bool storage_empty(const char *place);
 const char *storage_use(int part);
 const char *storage_label(int part);
+void *storage_volume(int part);
 extern char storage_where[64];
 
 typedef struct nic {
@@ -495,7 +499,9 @@ typedef struct { u32 ip, mask, gw, dns; bool link; char ifname[16]; u32 rx_packe
 extern netcfg_t net;
 void net_init(void);
 void net_poll(void);
+const char *mouse_kind(void);
 nic_t *net_nic(void);
+void net_choose(nic_t *n);
 void net_dhcp_start(void);
 void ip_str(u32 ip, char *out);
 bool ip_parse(const char *s, u32 *ip);

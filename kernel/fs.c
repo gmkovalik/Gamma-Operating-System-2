@@ -102,9 +102,16 @@ static const char page_home[] =
     "<h2>The top bar</h2>"
     "<p>The <b>&Gamma;/2</b> button opens every program. The button next to it is the "
     "<b>Window List</b>. Then come the tray buttons; the <b>1</b> button switches to a second tray. "
-    "At the right are the CPU meter, the clock and the <b>Shut down</b> button.</p>"
+    "At the right are the network button, the CPU meter, the clock and the <b>Shut down</b> button.</p>"
     "</body></html>";
 
+#if defined(__aarch64__)
+#define INSTALL_HELP
+#else
+#define INSTALL_HELP \
+    "<p><b>Installing.</b> Start Gamma 2 from the USB stick and choose <b>Install Gamma 2</b> in the &Gamma;/2 menu. Choose the disk of the computer, then <b>Erase</b>. " \
+    "Everything on that disk is deleted, Windows included. Afterwards take the stick out and restart. <b>Update</b> replaces an older Gamma 2 and keeps its Documents.</p>"
+#endif
 static const char page_guide[] =
     "<html><head><title>Gamma 2 Guide</title></head><body>"
     "<h1>Gamma 2 Guide</h1>"
@@ -136,7 +143,8 @@ static const char page_guide[] =
     "<li><b>Notes</b> edits text. Ctrl+S saves.</li>"
     "<li><b>Terminal</b> runs gsh, the Gamma Shell, which works much like Bash. Type <code>help</code> to list the commands.</li>"
     "<li><b>G+ Editor</b> is where you write programs in G+, Gamma's own language.</li>"
-    "<li><b>Wi-Fi</b>, in the &Gamma;/2 menu, finds wireless networks and connects to them.</li>"
+    "<li><b>Network</b> shows your cable and the wireless networks, and connects to the one you choose. Its button is at the top right, beside the CPU meter: a screen means cable, bars mean Wi-Fi, a red cross means no connection.</li>"
+    "<li><b>Devices</b>, in the &Gamma;/2 menu, lists the parts of your computer, from the TrackPoint to the sound card, and tells which of them work. <b>Find driver</b> looks for a missing one.</li>"
     "<li><b>Calculator</b>, <b>Paint</b> and <b>Settings</b> do what their names say. Settings also has the wallpapers. A picture that you keep in Documents can be one too.</li>"
     "<li>Files ending in <code>.app</code> in the System folder are separate programs, such as Plasma. Each one runs in memory of its own, so a program that fails cannot damage Gamma 2.</li></ul>"
     "<h2>Good to know</h2>"
@@ -149,9 +157,12 @@ static const char page_guide[] =
     "<p><b>Sound.</b> Set the volume in Settings or with the volume keys. Gamma 2 plays short sounds when it starts, asks or tells you something; <b>System sounds</b> in Settings turns them off. Open a <code>.wav</code> file, or choose <b>Sounds</b> in the &Gamma;/2 menu, to use the sound player. Other sound files do not play.</p>"
     "<p><b>Battery and Rest.</b> On a laptop the charge is shown beside the CPU meter. <b>Rest</b>, in the &Gamma;/2 menu, turns the picture black and lets the processor idle until you press a key. "
     "The computer stays on and still uses power, so shut it down before you put it away.</p>"
-    "<p><b>Wi-Fi.</b> Gamma 2 can use Intel PRO/Wireless 2200BG and 2915ABG cards, with open networks or WPA2 passwords. These cards need a file from Intel, <code>ipw2200-bss.fw</code>, "
-    "which you put in GAMMA\\DOCS on the disk. Newer Wi-Fi cards do not work; use a cable or a USB network adapter.</p>"
-    "<p><b>Network.</b> With a network cable and a supported card (Intel PRO/1000, Realtek RTL8139 or Broadcom 440x) or a USB adapter, Gamma 2 gets an address by itself "
+    "<p><b>Wi-Fi.</b> Gamma 2 can use Intel PRO/Wireless 2200BG and 2915ABG cards, with open networks or WPA2 passwords. These cards need a file from Intel, <code>ipw2200-bss.fw</code>. "
+    "Connect a network cable once, open <b>Network</b> and press <b>Install driver</b>. Without a cable, copy the file to a USB stick, plug it in and press the same button. "
+    "Newer Wi-Fi cards do not work; use a cable or a USB network adapter.</p>"
+    "<p><b>Drivers.</b> Drivers for Windows or Linux do not work in Gamma 2. Nearly all of its drivers are built in, and new ones come with new versions of Gamma 2.</p>"
+    INSTALL_HELP
+    "<p><b>Cable.</b> With a network cable and a supported card (Intel PRO/1000, Realtek RTL8139 or Broadcom 440x) or a USB adapter, Gamma 2 gets an address by itself "
     "and the Browser opens web pages, including encrypted <code>https://</code> pages (TLS 1.3, with Gamma's own encryption code). "
     "The Browser shows pictures (PNG, JPEG, GIF, BMP) and styles, fills in forms and runs JavaScript. It does not play video or sound, and it forgets cookies and stored data when the computer is turned off. "
     "Type <code>ifconfig</code> in the Terminal to see the network.</p>"

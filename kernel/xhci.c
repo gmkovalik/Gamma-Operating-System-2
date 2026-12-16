@@ -348,15 +348,17 @@ void xhci_init(pci_dev_t *p) {
     u64 base = pci_bar_mem(p, 0);
     if (!base || (GAMMA_BITS == 32 && base >> 32)) { klog("usb: the USB 3 controller is above 4 GB and needs the 64-bit edition"); return; }
     pci_enable(p);
-    xhci_start(base, 0);
+    if (xhci_start(base, 0)) p->works = "Ready to use";
 }
 
-void xhci_start(u64 base, u64 dma_base) {
+bool xhci_start(u64 base, u64 dma_base) {
     u32 params1 = mmio_r32(base + 4), params3 = mmio_r32(base + 0x10);
-    if (!(params3 & 1) && (dma_base + boot.heap_base + boot.heap_size) >> 32) { klog("usb: this USB 3 controller cannot reach all of the memory and was not used"); return; }
+    if (!(params3 & 1) && (dma_base + boot.heap_base + boot.heap_size) >> 32) { klog("usb: this USB 3 controller cannot reach all of the memory and was not used"); return false; }
+    u32 room = mmio_r32(base) & 255;
+    if (room < 32 || room & 3) { klog("usb: the USB 3 controller at %llx gives no sensible answer", base); return false; }
     xhci_t *x = kcalloc(sizeof *x);
     x->dma_base = dma_base;
-    x->op = base + (mmio_r32(base) & 255);
+    x->op = base + room;
     x->bell = base + (mmio_r32(base + 0x14) & ~3u);
     x->run = base + (mmio_r32(base + 0x18) & ~31u);
     x->context = params3 & 4 ? 64 : 32;
@@ -365,18 +367,20 @@ void xhci_start(u64 base, u64 dma_base) {
     wait_bits(x->op + OP_STATUS, STATUS_HALTED, STATUS_HALTED, 100);
     mmio_w32(x->op + OP_CMD, 2);
     sleep_ms(2);
-    if (!wait_bits(x->op + OP_CMD, 2, 0, 1000) || !wait_bits(x->op + OP_STATUS, STATUS_BUSY, 0, 1000)) { klog("usb: the USB 3 controller did not reset"); return; }
+    if (!wait_bits(x->op + OP_CMD, 2, 0, 1000) || !wait_bits(x->op + OP_STATUS, STATUS_BUSY, 0, 1000)) { klog("usb: the USB 3 controller did not reset"); return false; }
     mmio_w32(x->op + OP_CONFIG, MIN(params1 & 255, (u32)SLOTS));
-    if (!make_memory(x, mmio_r32(base + 8))) { klog("usb: not enough memory for the USB 3 controller"); return; }
+    if (!make_memory(x, mmio_r32(base + 8))) { klog("usb: not enough memory for the USB 3 controller"); return false; }
     mmio_w64(x->op + OP_DCBAA, bus(x, x->slots));
     mmio_w64(x->op + OP_CRCR, bus(x, x->command.t) | 1);
     mmio_w32(x->op + OP_CMD, 1);
-    if (!wait_bits(x->op + OP_STATUS, STATUS_HALTED, 0, 100) || mmio_r32(x->op + OP_STATUS) & STATUS_DEAD) { klog("usb: the USB 3 controller did not start"); return; }
+    if (!wait_bits(x->op + OP_STATUS, STATUS_HALTED, 0, 100) || mmio_r32(x->op + OP_STATUS) & STATUS_DEAD) { klog("usb: the USB 3 controller did not start"); return false; }
     int ports = params1 >> 24;
     for (int i = 0; i < ports; i++) {
         u64 at = x->op + OP_PORT + i * 16;
         mmio_w32(at, (mmio_r32(at) & PORT_KEEP) | PORT_POWER);
     }
     sleep_ms(50);
-    if (usb_add_host(&ops, x, "usb3", ports)) klog("usb3: xHCI controller, %d ports", ports);
+    if (!usb_add_host(&ops, x, "usb3", ports)) return false;
+    klog("usb3: xHCI controller, %d ports", ports);
+    return true;
 }

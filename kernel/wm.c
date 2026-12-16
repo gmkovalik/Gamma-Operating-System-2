@@ -2,12 +2,13 @@
 #include "accounts.h"
 #include "crypto.h"
 #include "proc.h"
-#include "proc.h"
+#include "drivers.h"
 #include "usb.h"
 #include "acpi.h"
 #include "sound.h"
 #include "wifi.h"
 #include "service.h"
+#include "install.h"
 
 bool clock_seconds;
 bool caret_visible = true;
@@ -354,7 +355,8 @@ void wm_begin_file_drag(const char *path, const icon_t *ic) {
 }
 
 #define BATTERY_W 70
-enum { B_MENU, B_WINLIST, B_TRAY0, B_TRAY1, B_TRAY2, B_TRAY3, B_TRAY4, B_TRAYSW, B_POWER, B_CLOCK, B_CPU, B_BATTERY, B_COUNT };
+#define NET_W 26
+enum { B_MENU, B_WINLIST, B_TRAY0, B_TRAY1, B_TRAY2, B_TRAY3, B_TRAY4, B_TRAYSW, B_POWER, B_CLOCK, B_CPU, B_BATTERY, B_NET, B_COUNT };
 static rect_t bar_btn[B_COUNT];
 static int bar_pressed = -1;
 static int tray = 0;
@@ -376,7 +378,8 @@ static void bar_layout(void) {
     bar_btn[B_CLOCK] = R(rx - cw, 4, cw, 22);
     rx -= cw + 6;
     bar_btn[B_CPU] = R(rx - 46, 4, 46, 22);
-    bar_btn[B_BATTERY] = battery_now()->present ? R(rx - 46 - 42 - BATTERY_W - 8, 4, BATTERY_W, 22) : R(0, 0, 0, 0);
+    bar_btn[B_NET] = R(rx - 46 - 42 - NET_W - 4, 3, NET_W, 24);
+    bar_btn[B_BATTERY] = battery_now()->present ? R(bar_btn[B_NET].x - BATTERY_W - 12, 4, BATTERY_W, 22) : R(0, 0, 0, 0);
 }
 
 static void groove(int x) { gfx_vline(x, 4, BAR_H - 8, C_SHADOW); gfx_vline(x + 1, 4, BAR_H - 8, C_WHITE); }
@@ -401,6 +404,32 @@ static void battery_paint(void) {
     snprintf(text, sizeof text, "%d%%%s", b->percent, b->plugged ? "+" : "");
     gfx_text(&font_ui, r.x + 31, 7, text, C_BLACK);
     groove(r.x - 8);
+}
+
+enum { NET_NONE, NET_CABLE, NET_WIFI };
+typedef struct { int kind, bars; bool ready; } netlook_t;
+
+static netlook_t net_look(void) {
+    const nic_t *n = net_nic();
+    if (!n || !net.link) return (netlook_t){0};
+    if (!wifi_now() || !starts_with(n->name, "wifi")) return (netlook_t){NET_CABLE, 0, net.ip != 0};
+    return (netlook_t){NET_WIFI, CLAMP((wifi_signal() + 95) / 10, 1, 4), net.ip != 0};
+}
+
+static void net_paint(void) {
+    netlook_t now = net_look();
+    bar_button(B_NET);
+    int o = bar_pressed == B_NET, x = bar_btn[B_NET].x + 4 + o, y = bar_btn[B_NET].y + 4 + o;
+    if (now.kind == NET_WIFI)
+        for (int i = 0; i < 4; i++) gfx_fill(x + 1 + i * 4, y + 11 - i * 3, 3, 4 + i * 3, i < now.bars ? 0x1E9A3A : C_SHADOW);
+    else {
+        gfx_fill(x + 1, y + 1, 15, 10, C_BLACK);
+        gfx_fill(x + 2, y + 2, 13, 8, now.kind ? C_TITLE : C_SHADOW);
+        gfx_fill(x + 7, y + 11, 3, 3, C_BLACK);
+        gfx_hline(x, y + 14, 17, C_BLACK);
+    }
+    if (now.kind && !now.ready) gfx_fill(x + 13, y - 1, 5, 5, 0xE0A000);
+    if (!now.kind) for (int i = 0; i < 8; i++) { gfx_fill(x + 9 + i, y + 7 + i, 2, 2, 0xC02020); gfx_fill(x + 16 - i, y + 7 + i, 2, 2, 0xC02020); }
 }
 
 static void bar_paint(void) {
@@ -449,6 +478,7 @@ static void bar_paint(void) {
     }
     gfx_text(&font_ui, m.x - 34, 7, "CPU", C_DARK);
     groove(m.x - 42);
+    net_paint();
     battery_paint();
 }
 
@@ -623,7 +653,7 @@ static void toggle_max(window_t *w) {
     send_mouse(w, EV_LEAVE, c.x, c.y, 0);
 }
 
-enum { M_OPEN_OBJ = 100, M_ARRANGE = 200, M_ADD, M_SOUNDS, M_TAKE_OFF, M_WINLIST, M_REST, M_LOCK, M_LEAVE, M_SHUTDOWN, M_RESTART, M_ABOUT, M_SETTINGS, M_WIFI,
+enum { M_OPEN_OBJ = 100, M_ARRANGE = 200, M_ADD, M_SOUNDS, M_TAKE_OFF, M_WINLIST, M_REST, M_LOCK, M_LEAVE, M_SHUTDOWN, M_RESTART, M_ABOUT, M_SETTINGS, M_NETWORK, M_DEVICES, M_INSTALL,
        M_RESTORE = 300, M_FOLD, M_MAX, M_CLOSE, M_WIN = 400 };
 
 static void shutdown_dialog(bool restart);
@@ -650,7 +680,9 @@ static void shell_menu_cb(int id, void *ctx) {
     case M_RESTART: shutdown_dialog(true); break;
     case M_ABOUT: app_about(); break;
     case M_SETTINGS: app_settings(); break;
-    case M_WIFI: app_wifi(); break;
+    case M_NETWORK: app_network(); break;
+    case M_DEVICES: app_devices(); break;
+    case M_INSTALL: app_installer(); break;
     case M_RESTORE: if (w->flags & WF_MAX) toggle_max(w); else if (w->flags & WF_FOLDED) toggle_fold(w); break;
     case M_FOLD: toggle_fold(w); break;
     case M_MAX: toggle_max(w); break;
@@ -667,11 +699,13 @@ static void shell_menu_cb(int id, void *ctx) {
 }
 
 static void gamma_menu(int x, int y) {
-    mitem_t it[24];
+    mitem_t it[28];
     int n = 0;
     static const int order[] = {O_BROWSER, O_APPS, O_DOCS, O_SYSTEM, O_NOTES, O_CONSOLE, O_CALC, O_PAINT, O_SETTINGS, O_GPLUS, O_GPROGS, O_GUIDE};
     for (int i = 0; i < ARRAY_LEN(order); i++) n = mi_add(it, n, objs[order[i]].label, objs[order[i]].ic16, M_OPEN_OBJ + order[i], 0);
-    n = mi_add(it, n, "Wi-Fi", &ic_browser_16, M_WIFI, 0);
+    n = mi_add(it, n, "Network", &ic_browser_16, M_NETWORK, 0);
+    n = mi_add(it, n, "Devices", &ic_system_16, M_DEVICES, 0);
+    if (strcmp(GAMMA_CPU, "aarch64")) n = mi_add(it, n, "Install Gamma 2...", &ic_system_16, M_INSTALL, 0);
     n = mi_add(it, n, "", NULL, 0, MI_SEP);
     n = mi_add(it, n, "About Gamma 2", NULL, M_ABOUT, 0);
     n = mi_add(it, n, "", NULL, 0, MI_SEP);
@@ -852,6 +886,7 @@ static void bar_click(int b, int btn) {
     else if (b >= B_TRAY0 && b <= B_TRAY0 + 4) open_object(trays[tray][b - B_TRAY0]);
     else if (b == B_TRAYSW) { tray ^= 1; wm_invalidate(R(0, 0, scr_w, BAR_H)); }
     else if (b == B_POWER) shutdown_dialog(false);
+    else if (b == B_NET) app_network();
     (void)btn;
 }
 
@@ -1106,6 +1141,14 @@ static void update_clock(void) {
     if (strcmp(buf, clock_text)) { strlcpy(clock_text, buf, sizeof clock_text); wm_invalidate(bar_btn[B_CLOCK]); }
 }
 
+static void update_net(void) {
+    static netlook_t shown;
+    netlook_t now = net_look();
+    if (now.kind == shown.kind && now.bars == shown.bars && now.ready == shown.ready) return;
+    shown = now;
+    wm_invalidate(bar_btn[B_NET]);
+}
+
 static void update_battery(void) {
     static battery_t shown;
     if (!memcmp(&shown, battery_now(), sizeof shown)) return;
@@ -1173,7 +1216,7 @@ void wm_pump(bool may_sleep) {
         window_leave(w);
     }
     login_idle(t > used_at ? t - used_at : 0);
-    if (t - last_clock >= 250) { last_clock = t; update_clock(); update_battery(); }
+    if (t - last_clock >= 250) { last_clock = t; update_clock(); update_battery(); update_net(); }
     if (toast_until && t > toast_until) { wm_invalidate(toast_rect()); toast_until = 0; }
     flush();
     proc_turn();

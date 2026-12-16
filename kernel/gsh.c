@@ -8,6 +8,8 @@
 #include "acpi.h"
 #include "sound.h"
 #include "wifi.h"
+#include "drivers.h"
+#include "install.h"
 
 typedef struct { char *s; int len, cap; } sb_t;
 #define TEXT_LIMIT (16 << 20)
@@ -1398,7 +1400,7 @@ static int c_volume(sh_t *sh, int argc, char **argv, const char *in, sb_t *out) 
 static int c_wifi(sh_t *sh, int argc, char **argv, const char *in, sb_t *out) {
     (void)in;
     const char *verb = argc > 1 ? argv[1] : "", *why = NULL;
-    if (!strcmp(verb, "window")) { app_wifi(); return 0; }
+    if (!strcmp(verb, "window")) { app_network(); return 0; }
     if (!strcmp(verb, "join") && argc > 2) why = wifi_join(argv[2], argc > 3 ? argv[3] : NULL);
     else if (!strcmp(verb, "leave")) wifi_leave();
     else if (!strcmp(verb, "forget") && argc > 2) { if (!wifi_forget(argv[2])) why = "this network is not saved"; }
@@ -1413,6 +1415,21 @@ static int c_wifi(sh_t *sh, int argc, char **argv, const char *in, sb_t *out) {
         snprintf(line, sizeof line, "  %-32s %4d dBm  channel %2d  %s\n", list[i].ssid, list[i].signal, list[i].channel, list[i].lock == WIFI_OPEN ? "open" : list[i].lock == WIFI_WPA2 ? "password" : "not supported");
         sb_puts(out, line);
     }
+    return 0;
+}
+
+static int c_devices(sh_t *sh, int argc, char **argv, const char *in, sb_t *out) {
+    (void)in;
+    if (argc > 1 && !strcmp(argv[1], "window")) { app_devices(); return 0; }
+    if (argc > 1) { err_out(sh, "devices", "use: devices, devices window"); return 1; }
+    device_t *list = kmalloc_try(DEVICES_MAX * sizeof *list);
+    if (!list) { err_out(sh, "devices", "there is not enough memory"); return 1; }
+    for (int i = 0, n = devices_list(list, DEVICES_MAX); i < n; i++) {
+        char line[400];
+        snprintf(line, sizeof line, "%-13s %04x:%04x  %s: %s\n", device_state_name(list[i].state), list[i].vendor, list[i].product, list[i].name, list[i].about);
+        sb_puts(out, line);
+    }
+    kfree(list);
     return 0;
 }
 
@@ -1687,6 +1704,25 @@ static int c_fromdisk(sh_t *sh, int argc, char **argv, const char *in, sb_t *out
     return why ? 1 : 0;
 }
 
+static int c_install(sh_t *sh, int argc, char **argv, const char *in, sb_t *out) {
+    (void)in;
+    if (argc == 1) { app_installer(); return 0; }
+    disk_t *d = NULL;
+    for (int i = 0; i < ndisks; i++) if (disks[i].read && !strcmp(disks[i].name, argv[1])) d = &disks[i];
+    bool erase = argc == 3 && !strcmp(argv[2], "erase");
+    const char *why = !d || argc != 3 || (!erase && strcmp(argv[2], "update")) ? "use: install, install DISK update or install DISK erase (see disks)" : install_begin(d, erase ? INSTALL_ERASE : INSTALL_UPDATE);
+    if (!why) {
+        while (install_step()) {
+            wm_pump(false);
+            if (sh->t->stop) install_cancel();
+        }
+        why = install_problem();
+    }
+    if (why) err_out(sh, "install", why);
+    else sb_puts(out, "Gamma 2 is on the disk. Take the USB stick out and restart.\n");
+    return why ? 1 : 0;
+}
+
 static int c_service(sh_t *sh, int argc, char **argv, const char *in, sb_t *out) {
     (void)in;
     char line[160];
@@ -1906,6 +1942,7 @@ static const struct { const char *name; cmd_fn fn; const char *help; } cmds[] = 
     {"wallpaper", c_wallpaper, "change the desktop: wallpaper night, wallpaper photo.jpg; alone, list them"},
     {"gfetch", c_gfetch, "Gamma 2 and this computer, at a glance"},
     {"ver", c_ver, "the Gamma 2 version"},
+    {"devices", c_devices, "The parts of this computer and whether they have a driver"},
     {"wifi", c_wifi, "Wi-Fi: wifi search, wifi join NAME PASSWORD, wifi leave"},
     {"ifconfig", c_ifconfig, "the network: address, cable, packets"},
     {"ip", c_ifconfig, "same as ifconfig"},
@@ -1920,6 +1957,7 @@ static const struct { const char *name; cmd_fn fn; const char *help; } cmds[] = 
     {"lookdisk", c_lookdisk, "look at another disk: lookdisk 1 /folder"},
     {"fromdisk", c_fromdisk, "copy a file from another disk: fromdisk 1 /folder/file"},
     {"lspci", c_lspci, "the devices inside the computer"},
+    {"install", c_install, "put Gamma 2 on a disk: install, or install DISK update|erase"},
     {"disks", c_disks, "disk drives and partitions (also lsblk)"},
     {"lsblk", c_disks, "same as disks"},
     {"usedisk", c_usedisk, "keep Documents on a FAT partition: usedisk 1"},

@@ -105,7 +105,7 @@ static bool phy_find(gem_t *g) {
 static void pi_phy_reset(void) {
     u64 pins, simple, pads;
     int node = tree_find("raspberrypi,rp1-gpio", -1);
-    if (node < 0 || !tree_place(node, 0, &pins, NULL) || !tree_place(node, 1, &simple, NULL) || !tree_place(node, 2, &pads, NULL)) return;
+    if (node < 0 || !device_place(node, 0, &pins) || !device_place(node, 1, &simple) || !device_place(node, 2, &pads)) return;
     u64 pad = pads + PI_BANK + 4 + PI_RESET_PIN * 4;
     simple += PI_BANK;
     mmio_w32(simple + PI_CLEAR + PI_OUT, 1u << PI_RESET_PIN);
@@ -209,7 +209,7 @@ static void read_address(int node, u8 mac[6]) {
 
 void network_start(int node, u64 dma_base) {
     u64 at;
-    nic_t *n = tree_place(node, 0, &at, NULL) ? nic_add() : NULL;
+    nic_t *n = device_place(node, 0, &at) ? nic_add() : NULL;
     if (!n) return;
     gem_t *g = kcalloc(sizeof *g);
     g->r = at;

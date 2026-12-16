@@ -244,6 +244,21 @@ static bool make_sfn(dir_t *d, const char *name, u8 *out) {
     return false;
 }
 
+static bool plain_name(dir_t *d, const char *name, u8 *out) {
+    const char *dot = strrchr(name, '.');
+    int stem = dot ? (int)(dot - name) : (int)strlen(name), kind = dot ? (int)strlen(dot + 1) : 0;
+    if (!stem || stem > 8 || kind > 3 || (dot && !kind)) return false;
+    memset(out, ' ', 11);
+    for (int i = 0; name[i]; i++) {
+        if (i == stem) continue;
+        if (!(name[i] >= 'A' && name[i] <= 'Z') && !isdigit(name[i])) return false;
+        out[i < stem ? i : 8 + i - stem - 1] = name[i];
+    }
+    sfn_t s = {out, false};
+    dir_walk(d, sfn_cb, &s);
+    return !s.hit;
+}
+
 static void stamp(u8 *e) {
     datetime_t t;
     rtc_read(&t);
@@ -259,7 +274,9 @@ static int dir_create(dir_t *d, const char *name, u8 attr) {
     int len = 0;
     while (*name && len < LONG_NAME) wide[len++] = utf8_next(&name);
     if (*name || !len) return -1;
-    int nl = (len + 12) / 13, need = nl + 1;
+    u8 sfn[11];
+    bool plain = plain_name(d, given, sfn);
+    int nl = plain ? 0 : (len + 12) / 13, need = nl + 1;
     int run = 0, at = -1;
     for (int tries = 0; at < 0 && tries < 2; tries++) {
         run = 0;
@@ -271,8 +288,7 @@ static int dir_create(dir_t *d, const char *name, u8 attr) {
         if (at < 0 && !dir_grow(d)) return -1;
     }
     if (at < 0) return -1;
-    u8 sfn[11];
-    if (!make_sfn(d, given, sfn)) return -1;
+    if (!plain && !make_sfn(d, given, sfn)) return -1;
     u8 sum = sfn_sum(sfn);
     static const int pos[13] = {1, 3, 5, 7, 9, 14, 16, 18, 20, 22, 24, 28, 30};
     for (int k = 0; k < nl; k++) {
@@ -746,6 +762,7 @@ const char *storage_use(int part) {
 const char *storage_label(int part) { return part >= 0 && part < nparts && vols[part] ? vols[part]->label : ""; }
 
 static void *look_mount(part_t *p) { return fat_mount(p); }
+void *storage_volume(int part) { return part >= 0 && part < nparts ? vols[part] : NULL; }
 
 typedef struct { vfs_entry_fn each; void *ctx; } look_t;
 static bool look_cb(void *ctx, dir_t *d, const char *name, int idx, int first) {
@@ -767,15 +784,29 @@ static bool look_list(void *volume, const char *path, vfs_entry_fn each, void *c
     return true;
 }
 
-static char *look_load(void *volume, const char *path, u32 *size) {
-    char place[200];
-    bool made;
-    dir_t d;
+#define PLACE_MAX 200
+static const char *split_path(const char *path, char *place) {
     while (*path == '/') path++;
     const char *name = strrchr(path, '/');
-    if (strlen(path) >= sizeof place) return NULL;
+    if (strlen(path) >= PLACE_MAX) return NULL;
     strlcpy(place, name ? path : "", name ? (int)(name - path) + 1 : 1);
-    name = name ? name + 1 : path;
+    return name ? name + 1 : path;
+}
+
+bool fat_put(void *volume, const char *path, const char *data, u32 size) {
+    char place[PLACE_MAX];
+    bool made;
+    const char *name = split_path(path, place);
+    i64 c = name ? folder(volume, place, true, &made) : -1;
+    return c >= 0 && file_write(volume, (u32)c, name, data, size);
+}
+
+static char *look_load(void *volume, const char *path, u32 *size) {
+    char place[PLACE_MAX];
+    bool made;
+    dir_t d;
+    const char *name = split_path(path, place);
+    if (!name) return NULL;
     i64 c = folder(volume, place, false, &made);
     if (c < 0 || !dir_load(volume, (u32)c, &d)) return NULL;
     int i = dir_find(&d, name, NULL);

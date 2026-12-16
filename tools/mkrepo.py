@@ -39,6 +39,10 @@ sh security.sh
 3. Run `python tools/mkrepo.py` and push the folder `gamma-apps`.
 
 `index.txt` has one line for every app: file, version, group, title, size, SHA-256, the parts it needs, and what it does. Gamma refuses a download that does not match its size and SHA-256. `index.sig` is the signature of that list; Gamma refuses a list that was not signed with the maker's key.
+
+## Drivers
+
+`drivers.txt` is written by hand. Gamma's Network and Devices windows look in it for files that a device needs. Each line has: the device numbers, title, file name in Documents, where to download it, size, SHA-512, the file inside the package, and a sentence about its licence. The files themselves stay with their makers; none are stored here. `drivers.sig` is the signature, made by `tools/mkrepo.py`.
 """
 
 
@@ -68,21 +72,22 @@ def openssl(*arguments, data=None):
     return made.stdout
 
 
-def sign(index):
-    """The key never leaves this computer. Gamma has only its public half, in kernel/appkey.h."""
+def sign(name):
+    """Writes NAME.sig for NAME.txt. The key never leaves this computer. Gamma has only its public half, in kernel/appkey.h."""
     if not os.path.exists(KEY):
         os.makedirs(os.path.dirname(KEY), exist_ok=True)
         openssl("ecparam", "-name", "prime256v1", "-genkey", "-noout", "-out", KEY)
     public = openssl("ec", "-in", KEY, "-pubout", "-outform", "DER")[-65:]
     with open(os.path.join(ROOT, "kernel", "appkey.h"), "w", newline="\n") as out:
         out.write("".join(", ".join("0x%02x" % b for b in public[i:i + 13]) + ",\n" for i in range(0, 65, 13)))
-    der = openssl("dgst", "-sha256", "-sign", KEY, data=index)
+    with open(os.path.join(OUT, name + ".txt"), "rb") as listed:
+        der = openssl("dgst", "-sha256", "-sign", KEY, data=listed.read())
     at, halves = 2, []
     for _ in range(2):
         size = der[at + 1]
         halves.append(int.from_bytes(der[at + 2:at + 2 + size], "big").to_bytes(32, "big"))
         at += 2 + size
-    with open(os.path.join(OUT, "index.sig"), "w", newline="\n") as out:
+    with open(os.path.join(OUT, name + ".sig"), "w", newline="\n") as out:
         out.write(b"".join(halves).hex() + "\n")
 
 
@@ -106,7 +111,8 @@ def main():
     index = ("gamma-apps 1\n" + "".join("|".join(row) + "\n" for row in rows)).encode("utf-8")
     with open(os.path.join(OUT, "index.txt"), "wb") as out:
         out.write(index)
-    sign(index)
+    sign("index")
+    sign("drivers")
     table = "| App | Group | Version | What it does |\n| --- | --- | --- | --- |\n"
     table += "".join("| %s | %s | %s | %s |\n" % (row[3], row[2], row[1], row[7]) for row in sorted(rows, key=lambda r: (r[2], r[3])) if row[2] != "Parts")
     with open(os.path.join(OUT, "README.md"), "w", encoding="utf-8", newline="\n") as out:

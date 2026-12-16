@@ -509,6 +509,8 @@ void ipw_start(pci_dev_t *p) {
     rx = kmalloc_aligned(RX_COUNT * RX_BUFFER, 4096);
     tx = kmalloc_aligned(TX_COUNT * TX_BUFFER, 4096);
     if ((phys(rx) | phys(tx)) >> 32) { klog("wifi0: the card cannot reach the memory that Gamma has"); return; }
-    me = (wifi_card_t){.model = "Intel PRO/Wireless 2200BG", .trouble = trouble, .scan = scan, .join = join, .leave = leave, .send = send, .poll = poll};
+    p->needs_file = FIRMWARE;
+    bool abg = p->device == 0x4223 || p->device == 0x4224;
+    me = (wifi_card_t){.model = abg ? "Intel PRO/Wireless 2915ABG" : "Intel PRO/Wireless 2200BG", .trouble = trouble, .scan = scan, .join = join, .leave = leave, .send = send, .poll = poll};
     wifi_add(&me);
 }

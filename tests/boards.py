@@ -31,7 +31,8 @@ ZYNQ = {
             "mmc@ff170000": {"compatible": text("arasan,sdhci-8.9a"), "reg": cells(0, 0xFF170000, 0, 0x1000)},
             "ethernet@ff0b0000": {"compatible": text("cdns,zynqmp-gem", "cdns,macb"), "reg": cells(0, 0xFF0B0000, 0, 0x1000), "local-mac-address": bytes.fromhex("525400123456")},
             "usb@fe200000": {"compatible": text("snps,dwc3"), "reg": cells(0, 0xFE200000, 0, 0x40000)},
-            "usb@fe300000": {"compatible": text("snps,dwc3"), "reg": cells(0, 0xFE300000, 0, 0x40000)}},
+            "usb@fe300000": {"compatible": text("snps,dwc3"), "reg": cells(0, 0xFE300000, 0, 0x40000)},
+            "usb@nowhere": {"compatible": text("snps,dwc3"), "reg": cells(0x1F, 0x00200000, 0, 0x40000)}},
 }
 
 def start(board, image, log, extra=()):

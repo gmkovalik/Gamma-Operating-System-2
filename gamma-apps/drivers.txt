@@ -1,0 +1,2 @@
+gamma-drivers 1
+8086:4220 8086:4221 8086:1043 8086:4223 8086:4224|Intel Wi-Fi program 3.1 for PRO/Wireless 2200BG and 2915ABG|ipw2200-bss.fw|https://sources.openwrt.org/ipw2200-fw-3.1.tgz|270042|b588566d67a31e8e5c464991f2de5420822816528a388829e36ba47080d2edd10794b0b1d05562035c54e9bb9a9999504a2ff099a37157c39b3c71b125748ad8|ipw2200-fw-3.1/ipw2200-bss.fw|It belongs to Intel. By installing it you accept the licence that is in the package.

@@ -66,6 +66,25 @@ Every app is one file in G+. Its second line gives the group and the version: `#
 
 Documents are kept in `GAMMA\DOCS` on the stick.
 
+## Install it on a computer
+
+This works on PCs, not on the Raspberry Pi. One installation contains both editions, so the disk starts on BIOS and on 64-bit UEFI computers.
+
+1. Start the computer from the stick.
+2. Open the Γ/2 menu and choose **Install Gamma 2...**
+3. Choose the computer's own disk and tick **Erase the whole disk and install Gamma**. **Everything on that disk is deleted, Windows included.** There is no way to keep another system on the same disk.
+4. When it says that it is finished, take the stick out and restart.
+
+The disk needs at least 68 MB. Your Documents and accounts are copied from the stick. To update an older Gamma, start from a newer stick and choose **Update Gamma and keep the Documents**. If the computer does not start from the disk, choose the disk in the computer's own start menu.
+
+In the Terminal: `install` lists the disks, `install nvme0 erase` installs.
+
+## Network and devices
+
+**Network** opens from the button beside the CPU meter. It shows the cable and the wireless networks, and connects to the one you choose.
+
+**Devices** lists the parts of the computer and says for each whether it works, needs a file, or has no driver. **Find driver** looks for the file on every disk and USB stick, and then in `gamma-apps/drivers.txt` of this repository. That list is signed like the list of apps, and every download is checked with SHA-512. Drivers for Windows or Linux cannot be used, so today the list has one entry: Intel's file for the 2200BG and 2915ABG Wi-Fi cards.
+
 ## Accounts
 
 At the first start Gamma offers to make an account. You can also say **Not now** and make one later in Settings, Accounts. Without an account, anyone who starts the computer sees your files.
@@ -96,7 +115,9 @@ No emulator has a Raspberry Pi 5, so this edition was checked in pieces:
 | Kernel, desktop, browser, apps, separate programs | QEMU's ARM computer (`virt`) |
 | Screen through the Raspberry Pi firmware | QEMU's Raspberry Pi 4 |
 | USB 3 (DWC3), network (Cadence) and SD card drivers | QEMU's ZCU102 board, which has the same kinds of parts |
-| Start-up by the Pi 5's firmware, SD card power, network chip reset, clock | **nowhere yet** |
+| Start-up by the Pi's firmware, and the screen | a real Raspberry Pi |
+| The link to the Pi 5's USB and network chip | the first version crashed there on a real Pi; the repaired one has only met a simulated chip |
+| SD card power, network chip reset, clock | **nowhere yet** |
 
 There is no sound, Wi-Fi or Bluetooth on the Raspberry Pi. If the screen stays black, connect a serial cable to the Pi's debug port (115200 baud); Gamma writes its log there. `tools/mktree.py` writes the short description of the Pi's parts that is on the card. The official `.dtb` files from Raspberry Pi use the same names, so they should work in its place, but that has not been tried.
 
@@ -118,7 +139,7 @@ There is no sound, Wi-Fi or Bluetooth on the Raspberry Pi. If the screen stays b
 - **Disks:** IDE, SATA (AHCI, PCs only), NVMe, USB, and SD cards on the Raspberry Pi. FAT16 and FAT32. CDs can be read with `lookdisk` and `fromdisk`.
 - **USB:** UHCI, EHCI and xHCI controllers; keyboards, mice, hubs, disks, and CDC-ECM and RNDIS network adapters.
 - **Network cards:** Intel PRO/1000, Realtek RTL8139, Broadcom 440x, and the Raspberry Pi 5's own (Cadence).
-- **Wi-Fi:** Intel 2200BG and 2915ABG, with open networks or WPA2-AES passwords. Intel's file `ipw2200-bss.fw` is not included; put it in `GAMMA\DOCS`.
+- **Wi-Fi:** Intel 2200BG and 2915ABG, with open networks or WPA2-AES passwords. Intel's file `ipw2200-bss.fw` is not included; **Install driver** in the Network window gets it over a cable or from a USB stick.
 - **Sound:** Intel HD Audio and AC'97.
 
 ## Known limits
