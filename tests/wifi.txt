@@ -1,0 +1,5 @@
+wifi
+wifi window
+lspci
+ifconfig
+ping -c 2 10.0.2.2

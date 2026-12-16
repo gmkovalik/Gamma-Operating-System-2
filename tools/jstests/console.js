@@ -1,0 +1,10 @@
+console.log('a', 1, -0, null, undefined, true, 'x');
+console.log([1, 'two', [3, [4, [5, [6]]]]], { a: 1, 'b-c': 'x', f() { }, g: class Foo { }, n: null });
+console.log('%s is %d years and %i, %o %% %c!', 'Bob', 42.5, 42.9, [1], 'css', 'extra');
+console.log(new Map([['a', { b: 1 }]]), new Set([1, 'b']), Symbol('q'), /x/g, new Date(0));
+console.log({ get a() { return 1; }, set b(v) { } }, Object.create(null), new (class Pt { x = 1; })());
+const c = { name: 'loop' }; c.self = c; console.log([c].length);
+console.log(Promise.resolve(4), new Promise(() => { }), [], {}, [undefined, null]);
+console.group('G'); console.log('in'); console.log('two\nlines'); console.groupEnd(); console.log('out');
+console.count(); console.count(); console.count('z');
+console.log({ aaaaaaaaaaaaaaaa: 'bbbbbbbbbbbbbbbbbbbbbbb', cccccccccccccccccccc: 'dddddddddddddddddddddddd', e: [1, 2] });

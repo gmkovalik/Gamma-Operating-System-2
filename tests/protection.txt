@@ -1,0 +1,14 @@
+dmesg
+primes 3000000
+faulty null
+faulty kernel
+faulty peek
+faulty fixed
+faulty data
+faulty halt
+faulty port
+faulty divide
+faulty stack
+faulty cheat
+ps
+echo still here

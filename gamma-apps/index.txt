@@ -1,0 +1,29 @@
+gamma-apps 1
+blocks.gp|1.0|Games|Blocks|6604|88043d54d7c76eeb85d693c908784d254c5a88901cd49fe25c2da45a11f1e2c1||Fill whole rows with the falling pieces to make the rows go away.
+budget.gp|1.0|Tools|Budget|5825|e49215d1afceb41ffe68cb027e0fb5ceb8db6a330efba1f46c5a36a4a3e13baa|kit.gp|Write down what comes in and what goes out, and see where the money went.
+calendar.gp|1.0|Office|Calendar|5778|e2c46a07fd50b595213f2b59bd05e456872e6e529f07cae3f792217e93b54d9b|kit.gp|Click a day, type a note for it and press Enter. Notes are kept in calendar.txt.
+chess.gp|1.0|Games|Chess|20931|11be1c778ca8625442a0a1bc83645a04df6fee4ad28357d035665e6525767182|kit.gp|Play against the computer, or with a friend at the same screen.
+clock.gp|1.0|Tools|Clock|1056|d224bcdbd831ed60abfa702857e035b3efefbad6a1f13bbabe8415fa2d291533||A G+ app with hands that move. Uses sin() and cos() for the circle.
+contacts.gp|1.0|Office|Contacts|4912|5c3ea32018a67529519dbd33f4c82b3ece5d80d5a0402d8ddf4a4a32c2c78cd1|kit.gp|An address book with a search. Click a field, type, and it is saved when you press Enter.
+convert.gp|1.0|Tools|Convert|3572|d96ca99b5be874ec8a2af5d84ece2cda478c94857dc0daf796ba08345db260e1|kit.gp|Changes one unit into others: lengths, weights, temperatures and more.
+counter.gp|1.0|Tools|Tally Counter|1015|848312e21af02fdcd77e278766db0afc2b2657b7f7e8b5e2f57a84b0d7b513a5||A G+ app. Click + to count, - to go back, Reset to start again.
+deck.gp|1.0|Parts|Deck|1945|ee4325b9b089e4c5dbdcb63670f1cfa61baf8e0d96ca26ad28137cafb4090103||Playing cards for card games. Use it with: use "deck.gp"
+habits.gp|1.0|Tools|Habits|3106|974c60031b2782f9f67a9977de36a2a5654b3dc8a77524fa04bcea653faf3929|kit.gp|Tick off the things you want to do every day, and see how long you keep it up.
+life.gp|1.0|Games|Life|3640|e288ee821b8febf21eb290580ed36a5571a9d7c8c619b8c59e1c8f7acc59ed1c||Cells that live and die by simple rules. Draw some, press Go, and watch what they do.
+merge.gp|1.0|Games|Merge|4574|f3794207d2bcf4f8dde66afa4f88613bf6b85fcdcd6f65e1f7e1a46299078d3d||Slide the numbers with the arrow keys. Two equal ones melt into one. Can you reach 2048?
+flash.gp|1.0|Tools|Flash Cards|4914|1b1f93b4e4313f2842f2c4f100606cbabc6f547dc196e2652a6b473a207f320d|kit.gp|Learn words, dates or anything else. Cards you know come back less often.
+formulas.gp|1.0|Parts|Formulas|5460|28f35dc563bab16b47f8ae960ac18d9644bf9430921008fed874df134bbf66a0||Works out texts like "2 * (3 + x)". Sheets and Graphs use it with: use "formulas.gp"
+freecell.gp|1.0|Games|FreeCell|7272|6b223dce59dac44f1996250683ee27fa981c1756027de1c1667e5b6847ef164c|deck.gp|All cards are open, and nearly every game can be won. Use the four free cells well.
+graphs.gp|1.0|Tools|Graphs|5941|3f8cc2bf69efed5f7078ba1bc15912c65aff067be270426a65dc844b5ad76802|kit.gp,formulas.gp|Draws formulas with x in them, like x^2 - 3 or 2 * sin(x).
+kit.gp|1.0|Parts|Kit|1534|409c1e6264fd4e9830924c65907964cf7d91dfb6fd6d388c7c6169f047c04a76||Small helpers that several apps share. Use them with: use "kit.gp"
+mines.gp|1.0|Games|Mines|5066|a330d62c97287f38537db8648500a5657fe0442bad9b063032f60c571cd27439||Open every square that has no mine. A number tells how many mines touch that square.
+noughts.gp|1.0|Games|Noughts and Crosses|2099|e31fde79356ca6670a19b0cec8ec64440ee424ebf4cb7cc1a843e59273a35358||A G+ app for two players. X goes first.
+sheets.gp|1.0|Office|Sheets|11638|570e0463a264bc0914e210b0b26e3a03b9ed064bb2a1d18cc0c1efa935bcee5a|kit.gp,formulas.gp|A small spreadsheet. Click a cell, type a number, a word or a formula, press Enter.
+sketch.gp|1.0|Tools|Sketch Pad|1871|ae47dedead0756b58f535c19461ddc748baedc0067ffb76dbabfcbfe3ac7c912||A G+ app. Pick a color, then drag on the paper to draw.
+slides.gp|1.0|Office|Slides|8404|f0f1d150ad1e4da47c2f01d552e7c89c8d99ec9795d94d6739e957d87a440976|kit.gp|Make a talk: a title and a few points on every slide, then press Show.
+snake.gp|1.0|Games|Snake|2522|3b2be7f847e0e0930de54007ff3f32b4695f3cf493bbb1ec16356da5d149e235||A G+ game. Steer with the arrow keys, eat the red apples, don't bite yourself.
+solitaire.gp|1.0|Games|Solitaire|8127|c135790cac35963bd518074fa9f72a7351865d0789b67cc7cbadcdcc3ed4ce4b|deck.gp|Build all four suits from the ace to the king.
+tasks.gp|1.0|Office|Tasks|3941|6c2a0a17917b1892e3ff663c8b25464d71a2f1365a618fd17b9f609263c7a2a4|kit.gp|A list of things to do. Type a task and press Enter. Click it when it is done.
+timer.gp|1.0|Tools|Timer|3341|1014405a0638e35c5b86c7b1f29c3f68b11ca097e098d1b8b092f0cc55761d62|kit.gp|A stopwatch with laps, and a countdown that tells you when the time is over.
+typing.gp|1.0|Tools|Typing|2993|77ec4b591b076f3765a7c193c7f1ae9338015c65fcb40dd8275ce2a59e59027e|kit.gp|Practise fast typing. It counts your speed and your mistakes.
+writer.gp|1.1|Office|Writer|20475|fefa1e22f62d66411759f5c585010046a5b4f3c24c901888939061df912e7d5a|kit.gp|Write letters and reports with titles, headings and lists.

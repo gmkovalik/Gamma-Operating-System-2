@@ -1,0 +1,6 @@
+dmesg
+lsusb
+disks
+echo "written over USB" > usbtest.txt
+cat usbtest.txt
+ls

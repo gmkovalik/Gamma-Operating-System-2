@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html><head><title>Script test</title>
+<style>.on { color: red } #box { width: 120px; height: 40px; background: #cde; position: relative } .hide { display: none }</style>
+</head><body>
+<h1 id=top>Hello</h1>
+<div id=box class="a b" data-user-name="bob">box</div>
+<form id=f action="/search"><input name=q id=q value=cats><input type=checkbox name=c id=c value=yes><input type=radio name=r value=1 checked id=r1><input type=radio name=r value=2 id=r2>
+<select id=s name=s><option value=a>Apple<option value=b selected>Banana</select><button id=go>Go</button></form>
+<button id=count onclick="this.textContent = 'clicked ' + (++window.n)">click me</button>
+<a id=link href="#far">far</a> <a id=out href="other.html?x=1">out</a>
+<ul id=list></ul>
+<details id=det><summary id=sum>More</summary>inside</details>
+<canvas id=cv width=120 height=60></canvas>
+<div style="height:1500px"></div><p id=far>far away</p>
+<pre id=report></pre>
+<script>
+var n = 0, good = 0, bad = [];
+function is(name, got, want) { if (JSON.stringify(got) === JSON.stringify(want)) good++; else bad.push(name + ': got ' + JSON.stringify(got) + ' wanted ' + JSON.stringify(want)); }
+function trying(name, f) { try { f(); } catch (e) { bad.push(name + ' threw ' + e); } }
+var $ = function (s) { return document.querySelector(s); };
+trying('basics', function () {
+  is('title', document.title, 'Script test');
+  is('state', document.readyState, 'loading');
+  is('tag', $('#box').tagName, 'DIV');
+  is('same object', $('#box') === document.getElementById('box'), true);
+  is('instanceof', [$('#box') instanceof HTMLElement, $('#box') instanceof Node, $('input') instanceof HTMLInputElement], [true, true, true]);
+  is('body', document.body.nodeName, 'BODY');
+  is('classes', [$('#box').classList.contains('a'), $('#box').className], [true, 'a b']);
+  $('#box').classList.toggle('a'); $('#box').classList.add('z');
+  is('classes after', $('#box').className, 'b z');
+  is('dataset', $('#box').dataset.userName, 'bob');
+  $('#box').dataset.newThing = 5;
+  is('dataset set', $('#box').getAttribute('data-new-thing'), '5');
+  is('script', document.currentScript.tagName, 'SCRIPT');
+});
+trying('tree', function () {
+  var ul = $('#list');
+  for (var i = 0; i < 3; i++) { var li = document.createElement('li'); li.textContent = 'item ' + i; ul.appendChild(li); }
+  is('children', ul.children.length, 3);
+  is('text', ul.textContent, 'item 0item 1item 2');
+  ul.insertBefore(ul.lastChild, ul.firstChild);
+  is('moved', ul.firstElementChild.textContent, 'item 2');
+  ul.children[1].remove();
+  is('html', ul.innerHTML, '<li>item 2</li><li>item 1</li>');
+  ul.insertAdjacentHTML('beforeend', '<li class=x>more <b>bold</b></li>');
+  is('adjacent', ul.querySelectorAll('li').length, 3);
+  is('closest', ul.querySelector('b').closest('li').className, 'x');
+  is('matches', ul.lastElementChild.matches('ul > li.x:last-child'), true);
+  is('array', Array.from(ul.children).map(function (l) { return l.textContent; }), ['item 2', 'item 1', 'more bold']);
+  var f = document.createDocumentFragment(); f.append('a', document.createElement('i')); ul.lastChild.replaceChildren(f);
+  is('fragment', ul.lastChild.innerHTML, 'a<i></i>');
+  is('clone', ul.cloneNode(true).outerHTML === ul.outerHTML, true);
+  var bad1 = false; try { ul.appendChild(document.body); } catch (e) { bad1 = true; } is('cycle refused', bad1, true);
+  var bad2 = false; try { document.querySelector('a[['); } catch (e) { bad2 = true; } is('bad selector', bad2, true);
+});
+trying('style', function () {
+  var b = $('#box');
+  is('width', b.offsetWidth, 120);
+  b.style.width = '200px'; b.style.backgroundColor = 'blue';
+  is('width after', b.getBoundingClientRect().width, 200);
+  is('computed', getComputedStyle(b).backgroundColor, 'rgb(0, 0, 255)');
+  is('style attr', b.style.width, '200px');
+  b.style.setProperty('height', '50px'); is('height', b.offsetHeight, 50);
+  b.classList.add('hide'); is('hidden', b.offsetHeight, 0); b.classList.remove('hide');
+  is('media', matchMedia('(min-width: 500px)').matches, true);
+});
+trying('events', function () {
+  var log = [];
+  document.body.addEventListener('ping', function (e) { log.push('body ' + e.detail + ' ' + e.target.id + ' ' + e.eventPhase); });
+  $('#box').addEventListener('ping', function (e) { log.push('box'); }, { once: true });
+  document.addEventListener('ping', function (e) { log.push('capture'); }, true);
+  $('#box').dispatchEvent(new CustomEvent('ping', { bubbles: true, detail: 7 }));
+  $('#box').dispatchEvent(new CustomEvent('ping', { bubbles: true, detail: 8 }));
+  is('order', log, ['capture', 'box', 'body 7 box 3', 'capture', 'body 8 box 3']);
+});
+trying('forms', function () {
+  is('value', [$('#q').value, $('#c').checked, $('#s').value, $('#s').selectedIndex, $('#s').options.length], ['cats', false, 'b', 1, 2]);
+  is('formdata', Array.from(new FormData($('#f'))), [['q', 'cats'], ['r', '1'], ['s', 'b']]);
+});
+trying('storage', function () {
+  localStorage.setItem('k', 'v'); localStorage.other = 'w';
+  is('storage', [localStorage.getItem('k'), localStorage.k, localStorage.other, localStorage.length, localStorage.getItem('none')], ['v', 'v', 'w', 2, null]);
+  localStorage.removeItem('k'); is('removed', localStorage.length, 1); localStorage.clear(); is('cleared', localStorage.length, 0);
+  document.cookie = 'a=1'; is('cookie', document.cookie, 'a=1');
+});
+trying('address', function () {
+  is('location', [location.hostname, location.pathname, location.protocol], ['site.test', '/script.html', 'http:']);
+  var u = new URL('../x?a=1&b=2#h', 'http://h.test/p/q/r'); is('url', [u.href, u.searchParams.get('b'), u.hash], ['http://h.test/p/x?a=1&b=2#h', '2', '#h']);
+  history.pushState({ p: 1 }, '', '/script.html?page=1'); is('pushed', [location.search, history.state], ['?page=1', { p: 1 }]);
+});
+trying('canvas', function () {
+  var g = $('#cv').getContext('2d'); g.fillStyle = 'red'; g.fillRect(10, 10, 20, 20);
+  is('pixel', Array.from(g.getImageData(15, 15, 1, 1).data), [255, 0, 0, 255]);
+  g.beginPath(); g.arc(80, 30, 20, 0, Math.PI * 2); g.fillStyle = '#080'; g.fill(); g.strokeStyle = 'blue'; g.lineWidth = 3; g.beginPath(); g.moveTo(40, 5); g.lineTo(60, 50); g.stroke(); g.fillStyle = 'black'; g.font = '16px sans-serif'; g.fillText('Hi', 5, 50);
+  is('circle', Array.from(g.getImageData(80, 30, 1, 1).data), [0, 136, 0, 255]);
+});
+document.write('<p id=written>written</p>');
+is('written', !!$('#written'), true);
+document.addEventListener('DOMContentLoaded', function () { is('ready', document.readyState, 'interactive'); });
+window.onload = function () {
+  is('complete', document.readyState, 'complete');
+  fetch('/echo', { method: 'POST', body: JSON.stringify({ a: 1 }), headers: { 'Content-Type': 'application/json', 'X-Test': 'yes' } }).then(function (r) { is('status', [r.ok, r.status], [true, 200]); return r.json(); })
+    .then(function (j) { is('echo', j, { method: 'POST', type: 'application/json', body: { a: 1 }, cookies: true }); return fetch('http://open.test/echo'); })
+    .then(function (r) { return r.json(); }).then(function (j) { is('other site', j.cookies, false); return fetch('http://closed.test/echo'); })
+    .then(function () { bad.push('closed site was readable'); }, function (e) { is('refused', String(e).slice(0, 26), 'TypeError: Failed to fetch:'.slice(0, 26)); })
+    .then(function () { var x = new XMLHttpRequest(); x.open('GET', '/echo'); x.onload = function () { is('xhr', JSON.parse(x.responseText).method, 'GET'); finish(); }; x.send(); });
+};
+var seen = []; new MutationObserver(function (l) { seen.push(l.length); }).observe($('#list'), { childList: true });
+setTimeout(function () { $('#list').appendChild(document.createElement('li')); }, 10);
+class Hello extends HTMLElement { connectedCallback() { this.textContent = 'custom ' + this.getAttribute('who'); } }
+customElements.define('x-hello', Hello);
+trying('custom', function () { var h = document.createElement('x-hello'); h.setAttribute('who', 'you'); document.body.appendChild(h); is('custom', h.textContent, 'custom you'); });
+function finish() { is('mutations', seen.length > 0, true); show(); }
+function show() { $('#report').textContent = good + ' good, ' + bad.length + ' bad\n' + bad.join('\n'); }
+</script>
+</body></html>

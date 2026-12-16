@@ -1,0 +1,2 @@
+sleep 4
+browse https://html.duckduckgo.com/html/?q=thinkpad+r52

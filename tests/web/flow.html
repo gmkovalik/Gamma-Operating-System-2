@@ -1,0 +1,23 @@
+<!doctype html><html><head><title>Flow</title><style>
+body{font-family:sans-serif;margin:20px}
+.card{border:1px solid #999;border-radius:8px;padding:12px;margin:10px 0;background:#eef}
+.f{float:left;width:120px;height:70px;background:#fa8;margin:0 10px 10px 0}
+.r{float:right;width:100px;background:#8fa}
+.badge{background:#1f4fa8;color:#fff;padding:2px 8px;border-radius:9px}
+table.t{border-collapse:collapse}table.t td,table.t th{border:1px solid #888;padding:4px 8px}
+.row{display:flex;gap:10px}.row div{background:#dde;padding:8px;flex:1}.row .two{flex:2}
+.bar{display:flex;justify-content:space-between;align-items:center;background:#333;color:#fff;padding:8px}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.grid div{background:#fde;padding:6px}
+.rel{position:relative;height:60px;background:#ffd}.abs{position:absolute;right:5px;bottom:5px;background:#f88;padding:3px}
+</style></head><body>
+<h1>Main <em>title</em></h1><p>Some <b>bold</b>, <i>italic</i>, <a href="x">a link</a>, <code>code</code> and a <span class="badge">badge</span> in a paragraph long enough to wrap onto a second line when the window is this wide, I hope so anyway.</p>
+<div class="card"><div class="f">float</div><div class="r">right float</div>Text beside the floats. Text beside the floats. Text beside the floats. Text beside the floats. Text beside the floats. Text beside the floats. Text beside the floats. Text beside the floats.<p style="clear:both">Cleared.</p></div>
+<ul><li>One<li>Two<ul><li>Inner</ul><li>Three</ul><ol><li>First</li><li>Second</li></ol>
+<table class="t"><tr><th>Name</th><th>Amount</th><th>Note</th></tr><tr><td>Apples</td><td align=right>12</td><td rowspan=2>Both rows</td></tr><tr><td>Pears</td><td align=right>7</td></tr><tr><td colspan=3 align=center>Total 19</td></tr></table>
+<h2>Flex</h2><div class="bar"><b>Logo</b><span>Menu One Two</span></div><br><div class="row"><div>one</div><div class="two">two is wider</div><div>three<br>taller</div></div>
+<h2>Grid</h2><div class="grid"><div>1</div><div>2</div><div>3</div><div>4</div><div>5</div></div><br>
+<div class="rel">relative<div class="abs">corner</div></div>
+<form><p>Name: <input name=n value="Gamma"> <input type=checkbox checked> Yes <input type=radio> No <select><option>First<option selected>Second choice</select> <button>Press me</button> <input type=submit></p><textarea rows=3 cols=30>Lines
+of text</textarea></form><hr><pre>pre   formatted
+  text</pre><blockquote>Quoted</blockquote><p style="text-align:center">Centered</p><p style="text-align:right">Right</p>
+</body></html>

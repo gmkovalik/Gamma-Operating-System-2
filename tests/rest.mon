@@ -1,0 +1,5 @@
+wait 2
+screendump build/step_rest.ppm
+sendkey a
+wait 2
+screendump build/step_awake.ppm

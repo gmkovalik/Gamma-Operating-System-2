@@ -1,0 +1,5 @@
+* -text
+kernel/assets.c linguist-generated
+kernel/certs.c linguist-generated
+kernel/gpfiles.c linguist-generated
+kernel/*.js linguist-language=JavaScript

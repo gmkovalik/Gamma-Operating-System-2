@@ -1,0 +1,5 @@
+sleep 4
+wget https://example.com/ -O ex.html
+head -c 15 ex.html
+echo "café Γειά Привет łódź €5"
+browse https://example.com/

@@ -1,0 +1,8 @@
+<!doctype html><title>Stubborn script</title><pre id=report></pre><script>
+const say = t => { document.getElementById('report').textContent += t + '\n'; };
+setInterval(() => { say('FAIL timers go on after the limit'); }, 100);
+</script><script>
+for (;;) { try { while (true) {} } catch (e) { say('FAIL the page caught the limit'); } finally { say('FAIL finally ran after the limit'); } }
+</script><script>
+say('ok   the next script still runs');
+</script>

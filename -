@@ -1,0 +1,351 @@
+	.file	"sp.c"
+	.text
+	.globl	f                               // -- Begin function f
+	.p2align	2
+	.type	f,@function
+f:                                      // @f
+.Lfunc_begin0:
+	.file	1 "C:/Users/gmkov/OneDrive/Desktop/ClaudeCodeEnv/GammaOS" "build/sp.c"
+	.loc	1 1 0                           // build/sp.c:1:0
+	.cfi_startproc
+// %bb.0:
+	//DEBUG_VALUE: f:n <- $w0
+	sub	sp, sp, #96
+	.cfi_def_cfa_offset 96
+	stp	x29, x30, [sp, #80]             // 16-byte Folded Spill
+	add	x29, sp, #80
+	.cfi_def_cfa w29, 16
+	.cfi_offset w30, -8
+	.cfi_offset w29, -16
+	.cfi_remember_state
+	adrp	x8, __stack_chk_guard
+	mov	w1, w0
+.Ltmp0:
+	//DEBUG_VALUE: f:n <- $w1
+	.loc	1 1 47 prologue_end             // build/sp.c:1:47
+	add	x0, sp, #8
+	ldr	x8, [x8, :lo12:__stack_chk_guard]
+	stur	x8, [x29, #-8]
+	bl	take
+.Ltmp1:
+	.loc	1 0 47 is_stmt 0                // build/sp.c:0:47
+	adrp	x8, __stack_chk_guard
+	.loc	1 1 64                          // build/sp.c:1:64
+	ldrb	w0, [sp, #11]
+	ldur	x9, [x29, #-8]
+	ldr	x8, [x8, :lo12:__stack_chk_guard]
+	cmp	x8, x9
+	b.ne	.LBB0_2
+// %bb.1:
+	.cfi_def_cfa wsp, 96
+	.loc	1 1 57 epilogue_begin is_stmt 1 // build/sp.c:1:57
+	ldp	x29, x30, [sp, #80]             // 16-byte Folded Reload
+	add	sp, sp, #96
+	.cfi_def_cfa_offset 0
+	.cfi_restore w30
+	.cfi_restore w29
+	ret
+.Ltmp2:
+.LBB0_2:
+	.cfi_restore_state
+	.loc	1 0 57 is_stmt 0                // build/sp.c:0:57
+	bl	__stack_chk_fail
+.Ltmp3:
+.Lfunc_end0:
+	.size	f, .Lfunc_end0-f
+	.cfi_endproc
+                                        // -- End function
+	.section	.debug_loc,"",@progbits
+.Ldebug_loc0:
+	.xword	.Lfunc_begin0-.Lfunc_begin0
+	.xword	.Ltmp0-.Lfunc_begin0
+	.hword	1                               // Loc expr size
+	.byte	80                              // DW_OP_reg0
+	.xword	.Ltmp0-.Lfunc_begin0
+	.xword	.Ltmp1-.Lfunc_begin0
+	.hword	1                               // Loc expr size
+	.byte	81                              // DW_OP_reg1
+	.xword	0
+	.xword	0
+	.section	.debug_abbrev,"",@progbits
+	.byte	1                               // Abbreviation Code
+	.byte	17                              // DW_TAG_compile_unit
+	.byte	1                               // DW_CHILDREN_yes
+	.byte	37                              // DW_AT_producer
+	.byte	14                              // DW_FORM_strp
+	.byte	19                              // DW_AT_language
+	.byte	5                               // DW_FORM_data2
+	.byte	3                               // DW_AT_name
+	.byte	14                              // DW_FORM_strp
+	.byte	16                              // DW_AT_stmt_list
+	.byte	23                              // DW_FORM_sec_offset
+	.byte	27                              // DW_AT_comp_dir
+	.byte	14                              // DW_FORM_strp
+	.byte	17                              // DW_AT_low_pc
+	.byte	1                               // DW_FORM_addr
+	.byte	18                              // DW_AT_high_pc
+	.byte	6                               // DW_FORM_data4
+	.byte	0                               // EOM(1)
+	.byte	0                               // EOM(2)
+	.byte	2                               // Abbreviation Code
+	.byte	46                              // DW_TAG_subprogram
+	.byte	1                               // DW_CHILDREN_yes
+	.byte	17                              // DW_AT_low_pc
+	.byte	1                               // DW_FORM_addr
+	.byte	18                              // DW_AT_high_pc
+	.byte	6                               // DW_FORM_data4
+	.byte	64                              // DW_AT_frame_base
+	.byte	24                              // DW_FORM_exprloc
+	.ascii	"\227B"                         // DW_AT_GNU_all_call_sites
+	.byte	25                              // DW_FORM_flag_present
+	.byte	3                               // DW_AT_name
+	.byte	14                              // DW_FORM_strp
+	.byte	58                              // DW_AT_decl_file
+	.byte	11                              // DW_FORM_data1
+	.byte	59                              // DW_AT_decl_line
+	.byte	11                              // DW_FORM_data1
+	.byte	39                              // DW_AT_prototyped
+	.byte	25                              // DW_FORM_flag_present
+	.byte	73                              // DW_AT_type
+	.byte	19                              // DW_FORM_ref4
+	.byte	63                              // DW_AT_external
+	.byte	25                              // DW_FORM_flag_present
+	.byte	0                               // EOM(1)
+	.byte	0                               // EOM(2)
+	.byte	3                               // Abbreviation Code
+	.byte	5                               // DW_TAG_formal_parameter
+	.byte	0                               // DW_CHILDREN_no
+	.byte	2                               // DW_AT_location
+	.byte	23                              // DW_FORM_sec_offset
+	.byte	3                               // DW_AT_name
+	.byte	14                              // DW_FORM_strp
+	.byte	58                              // DW_AT_decl_file
+	.byte	11                              // DW_FORM_data1
+	.byte	59                              // DW_AT_decl_line
+	.byte	11                              // DW_FORM_data1
+	.byte	73                              // DW_AT_type
+	.byte	19                              // DW_FORM_ref4
+	.byte	0                               // EOM(1)
+	.byte	0                               // EOM(2)
+	.byte	4                               // Abbreviation Code
+	.byte	52                              // DW_TAG_variable
+	.byte	0                               // DW_CHILDREN_no
+	.byte	2                               // DW_AT_location
+	.byte	24                              // DW_FORM_exprloc
+	.byte	3                               // DW_AT_name
+	.byte	14                              // DW_FORM_strp
+	.byte	58                              // DW_AT_decl_file
+	.byte	11                              // DW_FORM_data1
+	.byte	59                              // DW_AT_decl_line
+	.byte	11                              // DW_FORM_data1
+	.byte	73                              // DW_AT_type
+	.byte	19                              // DW_FORM_ref4
+	.byte	0                               // EOM(1)
+	.byte	0                               // EOM(2)
+	.byte	5                               // Abbreviation Code
+	.ascii	"\211\202\001"                  // DW_TAG_GNU_call_site
+	.byte	1                               // DW_CHILDREN_yes
+	.byte	49                              // DW_AT_abstract_origin
+	.byte	19                              // DW_FORM_ref4
+	.byte	17                              // DW_AT_low_pc
+	.byte	1                               // DW_FORM_addr
+	.byte	0                               // EOM(1)
+	.byte	0                               // EOM(2)
+	.byte	6                               // Abbreviation Code
+	.ascii	"\212\202\001"                  // DW_TAG_GNU_call_site_parameter
+	.byte	0                               // DW_CHILDREN_no
+	.byte	2                               // DW_AT_location
+	.byte	24                              // DW_FORM_exprloc
+	.ascii	"\221B"                         // DW_AT_GNU_call_site_value
+	.byte	24                              // DW_FORM_exprloc
+	.byte	0                               // EOM(1)
+	.byte	0                               // EOM(2)
+	.byte	7                               // Abbreviation Code
+	.byte	46                              // DW_TAG_subprogram
+	.byte	1                               // DW_CHILDREN_yes
+	.byte	3                               // DW_AT_name
+	.byte	14                              // DW_FORM_strp
+	.byte	58                              // DW_AT_decl_file
+	.byte	11                              // DW_FORM_data1
+	.byte	59                              // DW_AT_decl_line
+	.byte	11                              // DW_FORM_data1
+	.byte	39                              // DW_AT_prototyped
+	.byte	25                              // DW_FORM_flag_present
+	.byte	60                              // DW_AT_declaration
+	.byte	25                              // DW_FORM_flag_present
+	.byte	63                              // DW_AT_external
+	.byte	25                              // DW_FORM_flag_present
+	.byte	0                               // EOM(1)
+	.byte	0                               // EOM(2)
+	.byte	8                               // Abbreviation Code
+	.byte	5                               // DW_TAG_formal_parameter
+	.byte	0                               // DW_CHILDREN_no
+	.byte	73                              // DW_AT_type
+	.byte	19                              // DW_FORM_ref4
+	.byte	0                               // EOM(1)
+	.byte	0                               // EOM(2)
+	.byte	9                               // Abbreviation Code
+	.byte	15                              // DW_TAG_pointer_type
+	.byte	0                               // DW_CHILDREN_no
+	.byte	73                              // DW_AT_type
+	.byte	19                              // DW_FORM_ref4
+	.byte	0                               // EOM(1)
+	.byte	0                               // EOM(2)
+	.byte	10                              // Abbreviation Code
+	.byte	36                              // DW_TAG_base_type
+	.byte	0                               // DW_CHILDREN_no
+	.byte	3                               // DW_AT_name
+	.byte	14                              // DW_FORM_strp
+	.byte	62                              // DW_AT_encoding
+	.byte	11                              // DW_FORM_data1
+	.byte	11                              // DW_AT_byte_size
+	.byte	11                              // DW_FORM_data1
+	.byte	0                               // EOM(1)
+	.byte	0                               // EOM(2)
+	.byte	11                              // Abbreviation Code
+	.byte	1                               // DW_TAG_array_type
+	.byte	1                               // DW_CHILDREN_yes
+	.byte	73                              // DW_AT_type
+	.byte	19                              // DW_FORM_ref4
+	.byte	0                               // EOM(1)
+	.byte	0                               // EOM(2)
+	.byte	12                              // Abbreviation Code
+	.byte	33                              // DW_TAG_subrange_type
+	.byte	0                               // DW_CHILDREN_no
+	.byte	73                              // DW_AT_type
+	.byte	19                              // DW_FORM_ref4
+	.byte	55                              // DW_AT_count
+	.byte	11                              // DW_FORM_data1
+	.byte	0                               // EOM(1)
+	.byte	0                               // EOM(2)
+	.byte	13                              // Abbreviation Code
+	.byte	36                              // DW_TAG_base_type
+	.byte	0                               // DW_CHILDREN_no
+	.byte	3                               // DW_AT_name
+	.byte	14                              // DW_FORM_strp
+	.byte	11                              // DW_AT_byte_size
+	.byte	11                              // DW_FORM_data1
+	.byte	62                              // DW_AT_encoding
+	.byte	11                              // DW_FORM_data1
+	.byte	0                               // EOM(1)
+	.byte	0                               // EOM(2)
+	.byte	0                               // EOM(3)
+	.section	.debug_info,"",@progbits
+.Lcu_begin0:
+	.word	.Ldebug_info_end0-.Ldebug_info_start0 // Length of Unit
+.Ldebug_info_start0:
+	.hword	4                               // DWARF version number
+	.word	.debug_abbrev                   // Offset Into Abbrev. Section
+	.byte	8                               // Address Size (in bytes)
+	.byte	1                               // Abbrev [1] 0xb:0xaa DW_TAG_compile_unit
+	.word	.Linfo_string0                  // DW_AT_producer
+	.hword	29                              // DW_AT_language
+	.word	.Linfo_string1                  // DW_AT_name
+	.word	.Lline_table_start0             // DW_AT_stmt_list
+	.word	.Linfo_string2                  // DW_AT_comp_dir
+	.xword	.Lfunc_begin0                   // DW_AT_low_pc
+	.word	.Lfunc_end0-.Lfunc_begin0       // DW_AT_high_pc
+	.byte	2                               // Abbrev [2] 0x2a:0x52 DW_TAG_subprogram
+	.xword	.Lfunc_begin0                   // DW_AT_low_pc
+	.word	.Lfunc_end0-.Lfunc_begin0       // DW_AT_high_pc
+	.byte	1                               // DW_AT_frame_base
+	.byte	109
+                                        // DW_AT_GNU_all_call_sites
+	.word	.Linfo_string6                  // DW_AT_name
+	.byte	1                               // DW_AT_decl_file
+	.byte	1                               // DW_AT_decl_line
+                                        // DW_AT_prototyped
+	.word	154                             // DW_AT_type
+                                        // DW_AT_external
+	.byte	3                               // Abbrev [3] 0x43:0xf DW_TAG_formal_parameter
+	.word	.Ldebug_loc0                    // DW_AT_location
+	.word	.Linfo_string9                  // DW_AT_name
+	.byte	1                               // DW_AT_decl_file
+	.byte	1                               // DW_AT_decl_line
+	.word	154                             // DW_AT_type
+	.byte	4                               // Abbrev [4] 0x52:0xe DW_TAG_variable
+	.byte	2                               // DW_AT_location
+	.byte	143
+	.byte	8
+	.word	.Linfo_string7                  // DW_AT_name
+	.byte	1                               // DW_AT_decl_file
+	.byte	1                               // DW_AT_decl_line
+	.word	161                             // DW_AT_type
+	.byte	5                               // Abbrev [5] 0x60:0x1b DW_TAG_GNU_call_site
+	.word	124                             // DW_AT_abstract_origin
+	.xword	.Ltmp1                          // DW_AT_low_pc
+	.byte	6                               // Abbrev [6] 0x6d:0x6 DW_TAG_GNU_call_site_parameter
+	.byte	1                               // DW_AT_location
+	.byte	80
+	.byte	2                               // DW_AT_GNU_call_site_value
+	.byte	143
+	.byte	8
+	.byte	6                               // Abbrev [6] 0x73:0x7 DW_TAG_GNU_call_site_parameter
+	.byte	1                               // DW_AT_location
+	.byte	81
+	.byte	3                               // DW_AT_GNU_call_site_value
+	.byte	243
+	.byte	1
+	.byte	80
+	.byte	0                               // End Of Children Mark
+	.byte	0                               // End Of Children Mark
+	.byte	7                               // Abbrev [7] 0x7c:0x12 DW_TAG_subprogram
+	.word	.Linfo_string3                  // DW_AT_name
+	.byte	1                               // DW_AT_decl_file
+	.byte	1                               // DW_AT_decl_line
+                                        // DW_AT_prototyped
+                                        // DW_AT_declaration
+                                        // DW_AT_external
+	.byte	8                               // Abbrev [8] 0x83:0x5 DW_TAG_formal_parameter
+	.word	142                             // DW_AT_type
+	.byte	8                               // Abbrev [8] 0x88:0x5 DW_TAG_formal_parameter
+	.word	154                             // DW_AT_type
+	.byte	0                               // End Of Children Mark
+	.byte	9                               // Abbrev [9] 0x8e:0x5 DW_TAG_pointer_type
+	.word	147                             // DW_AT_type
+	.byte	10                              // Abbrev [10] 0x93:0x7 DW_TAG_base_type
+	.word	.Linfo_string4                  // DW_AT_name
+	.byte	8                               // DW_AT_encoding
+	.byte	1                               // DW_AT_byte_size
+	.byte	10                              // Abbrev [10] 0x9a:0x7 DW_TAG_base_type
+	.word	.Linfo_string5                  // DW_AT_name
+	.byte	5                               // DW_AT_encoding
+	.byte	4                               // DW_AT_byte_size
+	.byte	11                              // Abbrev [11] 0xa1:0xc DW_TAG_array_type
+	.word	147                             // DW_AT_type
+	.byte	12                              // Abbrev [12] 0xa6:0x6 DW_TAG_subrange_type
+	.word	173                             // DW_AT_type
+	.byte	64                              // DW_AT_count
+	.byte	0                               // End Of Children Mark
+	.byte	13                              // Abbrev [13] 0xad:0x7 DW_TAG_base_type
+	.word	.Linfo_string8                  // DW_AT_name
+	.byte	8                               // DW_AT_byte_size
+	.byte	7                               // DW_AT_encoding
+	.byte	0                               // End Of Children Mark
+.Ldebug_info_end0:
+	.section	.debug_str,"MS",@progbits,1
+.Linfo_string0:
+	.asciz	"clang version 22.1.8"          // string offset=0
+.Linfo_string1:
+	.asciz	"build/sp.c"                    // string offset=21
+.Linfo_string2:
+	.asciz	"C:/Users/gmkov/OneDrive/Desktop/ClaudeCodeEnv/GammaOS" // string offset=32
+.Linfo_string3:
+	.asciz	"take"                          // string offset=86
+.Linfo_string4:
+	.asciz	"char"                          // string offset=91
+.Linfo_string5:
+	.asciz	"int"                           // string offset=96
+.Linfo_string6:
+	.asciz	"f"                             // string offset=100
+.Linfo_string7:
+	.asciz	"b"                             // string offset=102
+.Linfo_string8:
+	.asciz	"__ARRAY_SIZE_TYPE__"           // string offset=104
+.Linfo_string9:
+	.asciz	"n"                             // string offset=124
+	.ident	"clang version 22.1.8"
+	.section	".note.GNU-stack","",@progbits
+	.addrsig
+	.section	.debug_line,"",@progbits
+.Lline_table_start0:

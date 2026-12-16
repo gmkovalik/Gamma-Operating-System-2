@@ -1,0 +1,9 @@
+mouse_move -2000 -2000
+wait 2
+screendump build/step_settings.ppm
+system_powerdown
+wait 2
+screendump build/step_power.ppm
+sendkey esc
+wait 2
+screendump build/step_back.ppm

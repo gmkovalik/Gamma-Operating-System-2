@@ -1,0 +1,38 @@
+wait 2
+sendkey shift-e
+sendkey backspace
+sendkey e
+sendkey c
+sendkey h
+sendkey o
+sendkey spc
+sendkey shift-h
+sendkey i
+sendkey shift-1
+sendkey ret
+mouse_move 400 300
+drive_add 0 if=none,id=second,file=build/second.img,format=raw
+device_add usb-storage,id=plugged,drive=second,bus=x.0,port=5
+wait 3
+device_del plugged
+wait 2
+sendkey d
+sendkey i
+sendkey s
+sendkey k
+sendkey s
+sendkey ret
+wait 1
+drive_add 0 if=none,id=third,file=build/second.img,format=raw
+device_add usb-storage,id=plugged2,drive=third,bus=x.0,port=5
+wait 3
+sendkey d
+sendkey i
+sendkey s
+sendkey k
+sendkey s
+sendkey ret
+device_add usb-mouse,id=m2,bus=x.0,port=6
+wait 1
+mouse_move 100 50
+wait 1

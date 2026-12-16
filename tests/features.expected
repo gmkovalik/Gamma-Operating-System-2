@@ -1,0 +1,41 @@
+0.3333 2.5 10 2 1 0.3
+11 14 6 10000000000
+a1 1a true true true false
+false true true
+11
+[3, 9, 2] 3 2
+[9, 2, 4] [2, 4, 9] [4, 2, 9] ["Apple", "fig", "pear"]
+Gamma [2, 3, 4] 3 2
+1 two 1 hi! G+ abc
+["a", "b", "", "c"] ["two", "words"] 1-2-3
+[1, 2, 3, 4, 5] [] 65 B number text list record nothing
+Ada 37 London ["name", "age", "city", "langs"] true false 4
+{name: "Ada", age: 37, city: "London", langs: ["G+", "C"]}
+name -> Ada
+age -> 37
+city -> London
+langs -> ["G+", "C"]
+Ada Grace true
+7
+42 function function inc
+{count: 1}
+9
+caught: You can't divide by zero.
+caught: my own problem
+caught: The list has 2 items, so there is no item number 5 (counting starts at 1).
+3628800 1307674368000
+22
+5
+4
+2
+7
+1.4142 12 3 -3 3 2 4 0.5 0.5 1
+line1
+line2 tab	end quote " inside
+then works
+["a", ["B", "c"]] c
+true false
+42 from helper
+[saved test.txt, 10 bytes]
+true ["hello.gp", "notes.txt"]
+true nothing

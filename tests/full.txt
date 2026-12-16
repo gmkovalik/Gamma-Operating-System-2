@@ -1,0 +1,18 @@
+sleep 4
+wifi
+lspci
+ifconfig
+ping -c 2 10.0.2.2
+wget http://10.0.2.2:8931/tone.wav
+ls -l
+play tone.wav
+sleep 2
+volume 60
+rm tone.wav
+ls
+seq 2000 | sort -rn | head -2
+df
+disks
+echo kept > docs-test.txt
+cat docs-test.txt
+settings

@@ -1,0 +1,5 @@
+dmesg
+volume
+volume 100
+beep 1000 600
+battery

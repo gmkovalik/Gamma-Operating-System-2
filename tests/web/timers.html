@@ -1,0 +1,13 @@
+<!doctype html><title>Timers</title><pre id=report></pre><script>
+const say = t => { document.getElementById('report').textContent += t + '\n'; };
+let left = 40000, order = '', endless = 0;
+function again() { if (--left > 0) setTimeout(again, 0); else say('ok   40,000 timers in a row'); }
+setTimeout(() => { order += 'a'; Promise.resolve().then(() => { order += 'b'; }); }, 0);
+setTimeout(() => { order += 'c'; say(order === 'abc' ? 'ok   promises run between timers' : 'FAIL promises run between timers: ' + order); }, 0);
+setTimeout(again, 0);
+setTimeout(() => {
+  let n = document.body, made = 0;
+  try { for (; made < 5000; made++) { const e = document.createElement('b'); n.appendChild(e); n = e; } } catch (e) {}
+  say(made > 50 && made < 1000 ? 'ok   nesting has a limit' : 'FAIL nesting has a limit: ' + made);
+}, 0);
+</script>
